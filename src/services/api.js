@@ -1,17 +1,13 @@
 import axios from 'axios';
+import.meta.env.VITE_API_BASE_URL
 
-// Create an Axios instance with your Spring Boot base URL
 const api = axios.create({
-    baseURL: 'http://localhost:8080/api',
+    baseURL: import.meta.env.VITE_API_BASE_URL,
 });
 
-// Add a request interceptor
 api.interceptors.request.use(
     (config) => {
-        // Look for the token in localStorage
         const token = localStorage.getItem('jwt');
-        
-        // If the token exists, attach it to the Authorization header
         if (token) {
             config.headers['Authorization'] = `Bearer ${token}`;
         }

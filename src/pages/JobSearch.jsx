@@ -2,59 +2,54 @@ import React, { useState, useEffect, useContext } from 'react';
 import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Card, CardContent } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
+
 const JobSearch = () => {
     const { user, logout } = useContext(AuthContext);
     const [jobs, setJobs] = useState([]);
-    
-    // Search states
+
     const [keyword, setKeyword] = useState('');
     const [location, setLocation] = useState('');
-    
-    // Feedback state
+
     const [message, setMessage] = useState({ text: '', type: '' });
 
-    // Load all jobs when the page first opens
     useEffect(() => {
         fetchJobs();
     }, []);
 
-    // Function to fetch jobs from the backend (with optional search params)
     const fetchJobs = async (searchKeyword = '', searchLocation = '') => {
         try {
             const response = await api.get('/jobs/search', {
                 params: {
                     keyword: searchKeyword || null,
-                    location: searchLocation || null
-                }
+                    location: searchLocation || null,
+                },
             });
             setJobs(response.data);
         } catch (error) {
-            console.error("Error fetching jobs", error);
+            console.error('Error fetching jobs', error);
         }
     };
 
-    // Handle the search form submission
     const handleSearch = (e) => {
         e.preventDefault();
         fetchJobs(keyword, location);
     };
 
-    // Handle applying for a job
     const handleApply = async (jobId) => {
-        setMessage({ text: '', type: '' }); // Clear old messages
-        
+        setMessage({ text: '', type: '' });
+
         try {
-            // Note: Our backend expects jobId and seekerId as Query Parameters
             await api.post('/applications/apply', null, {
-                params: {
-                    jobId: jobId,
-                    seekerId: user.id
-                }
+                params: { jobId, seekerId: user.id },
             });
-            
             setMessage({ text: 'Application submitted successfully!', type: 'success' });
         } catch (error) {
-            // Catch the 400 Bad Request if they already applied
             if (error.response && error.response.status === 400) {
                 setMessage({ text: error.response.data, type: 'error' });
             } else {
@@ -64,81 +59,91 @@ const JobSearch = () => {
     };
 
     return (
-        <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1000px', margin: '0 auto' }}>
-            
-            {/* Header section */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #eee', paddingBottom: '10px' }}>
-                <h2>Find Your Dream Job</h2>
-                <button onClick={logout} style={{ padding: '8px 16px', background: '#dc3545', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+        <div className="max-w-4xl mx-auto px-4 py-8">
+
+            {/* Header */}
+            <div className="flex justify-between items-center pb-4">
+                <h2 className="text-2xl font-bold">Find Your Dream Job</h2>
+                <Button variant="destructive" onClick={logout}>
                     Logout
-                </button>
+                </Button>
             </div>
 
+            <Separator className="mb-6" />
+
             {/* Search Bar */}
-            <div style={{ background: '#f8f9fa', padding: '20px', borderRadius: '8px', marginTop: '20px' }}>
-                <form onSubmit={handleSearch} style={{ display: 'flex', gap: '15px' }}>
-                    <input 
-                        type="text" 
-                        placeholder="Job title or keyword..." 
+            <div className="bg-muted/50 p-4 rounded-lg mb-6">
+                <form onSubmit={handleSearch} className="flex gap-3">
+                    <Input
+                        type="text"
+                        placeholder="Job title or keyword..."
                         value={keyword}
                         onChange={(e) => setKeyword(e.target.value)}
-                        style={{ flex: '1', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' }}
+                        className="flex-1"
                     />
-                    <input 
-                        type="text" 
-                        placeholder="Location..." 
+                    <Input
+                        type="text"
+                        placeholder="Location..."
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
-                        style={{ flex: '1', padding: '10px', borderRadius: '4px', border: '1px solid #ccc' }}
+                        className="flex-1"
                     />
-                    <button type="submit" style={{ padding: '10px 20px', background: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
-                        Search
-                    </button>
-                    <button type="button" onClick={() => { setKeyword(''); setLocation(''); fetchJobs(); }} style={{ padding: '10px 20px', background: '#6c757d', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+                    <Button type="submit">Search</Button>
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => { setKeyword(''); setLocation(''); fetchJobs(); }}
+                    >
                         Clear
-                    </button>
+                    </Button>
                 </form>
             </div>
 
-            {/* Success/Error Message Display */}
+            {/* Success / Error Message */}
             {message.text && (
-                <div style={{ marginTop: '20px', padding: '15px', borderRadius: '4px', background: message.type === 'success' ? '#d4edda' : '#f8d7da', color: message.type === 'success' ? '#155724' : '#721c24' }}>
-                    {message.text}
-                </div>
+                <Alert
+                    variant={message.type === 'success' ? 'default' : 'destructive'}
+                    className="mb-6"
+                >
+                    <AlertDescription>{message.text}</AlertDescription>
+                </Alert>
             )}
 
             {/* Job Listings */}
-            <div style={{ marginTop: '30px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div className="flex flex-col gap-4">
                 {jobs.length === 0 ? (
-                    <p style={{ textAlign: 'center', color: '#666', fontSize: '18px' }}>No jobs found matching your criteria.</p>
+                    <p className="text-center text-muted-foreground text-lg py-12">
+                        No jobs found matching your criteria.
+                    </p>
                 ) : (
                     jobs.map((job) => (
-                        <div key={job.id} style={{ border: '1px solid #ddd', padding: '20px', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'white', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-                            <div style={{ flex: '1' }}>
-                                <h3 style={{ margin: '0 0 10px 0', color: '#333' }}>{job.title}</h3>
-                                <p style={{ margin: '0 0 10px 0', color: '#555', lineHeight: '1.5' }}>{job.description}</p>
-                                <div style={{ display: 'flex', gap: '20px', color: '#777', fontSize: '14px' }}>
-                                    <span>📍 <strong>Location:</strong> {job.location}</span>
-                                    {job.salary && <span>💰 <strong>Salary:</strong> ${job.salary}</span>}
-                                    <span>⏳ <strong>Deadline:</strong> {job.deadline}</span>
+                        <Card key={job.id}>
+                            <CardContent className="p-6 flex justify-between items-center gap-4">
+                                <div className="flex-1">
+                                    <h3 className="text-lg font-semibold mb-2">{job.title}</h3>
+                                    <p className="text-muted-foreground text-sm leading-relaxed mb-3">
+                                        {job.description}
+                                    </p>
+                                    <div className="flex flex-wrap gap-3">
+                                        <Badge variant="outline">📍 {job.location}</Badge>
+                                        {job.salary && (
+                                            <Badge variant="outline">💰 ${job.salary}</Badge>
+                                        )}
+                                        <Badge variant="outline">⏳ {job.deadline}</Badge>
+                                    </div>
                                 </div>
-                            </div>
-                            
-                            <div style={{ marginLeft: '20px' }}>
-                                <button 
-                                    onClick={() => handleApply(job.id)}
-                                    style={{ padding: '12px 24px', background: '#28a745', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontSize: '16px', transition: 'background 0.3s' }}
-                                    onMouseOver={(e) => e.target.style.background = '#218838'}
-                                    onMouseOut={(e) => e.target.style.background = '#28a745'}
-                                >
-                                    Apply Now
-                                </button>
-                            </div>
-                        </div>
+
+                                <div className="shrink-0">
+                                    <Button onClick={() => handleApply(job.id)}>
+                                        Apply Now
+                                    </Button>
+                                </div>
+                            </CardContent>
+                        </Card>
                     ))
                 )}
             </div>
-            
+
         </div>
     );
 };

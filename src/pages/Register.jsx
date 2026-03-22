@@ -2,56 +2,138 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
 const Register = () => {
-    const [formData, setFormData] = useState({
-        email: '',
-        password: '',
-        role: 'JOB_SEEKER', // Default value
-        phoneNumber: ''
-    });
-    const [error, setError] = useState('');
-    const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+    role: 'JOB_SEEKER',
+    phoneNumber: '',
+  });
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
 
-    const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
-    };
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
-    const handleRegister = async (e) => {
-        e.preventDefault();
-        setError('');
+  // shadcn Select doesn't use native onChange, so needs its own handler
+  const handleRoleChange = (value) => {
+    setFormData({ ...formData, role: value });
+  };
 
-        try {
-            // Match the fields expected by our Spring Boot AuthRequest DTO
-            await api.post('/auth/register', formData);
-            alert("Registration successful! Please log in.");
-            navigate('/login');
-        } catch (err) {
-            setError(err.response?.data || 'Registration failed. Try a different email.');
-        }
-    };
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setError('');
 
-    return (
-        <div style={{ maxWidth: '400px', margin: '50px auto', fontFamily: 'sans-serif' }}>
-            <h2>Create an Account</h2>
-            {error && <p style={{ color: 'red' }}>{error}</p>}
-            
-            <form onSubmit={handleRegister} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <input type="email" name="email" placeholder="Email" onChange={handleChange} required style={{ padding: '10px' }}/>
-                <input type="password" name="password" placeholder="Password" onChange={handleChange} required style={{ padding: '10px' }}/>
-                <input type="text" name="phoneNumber" placeholder="Phone Number (e.g., +1234567890)" onChange={handleChange} required style={{ padding: '10px' }}/>
-                
-                <select name="role" onChange={handleChange} style={{ padding: '10px' }}>
-                    <option value="JOB_SEEKER">I am looking for a job</option>
-                    <option value="EMPLOYER">I want to hire people</option>
-                </select>
+    try {
+      await api.post('/auth/register', formData);
+      alert('Registration successful! Please log in.');
+      navigate('/login');
+    } catch (err) {
+      setError(err.response?.data || 'Registration failed. Try a different email.');
+    }
+  };
 
-                <button type="submit" style={{ padding: '10px', background: '#28a745', color: 'white', border: 'none' }}>
-                    Register
-                </button>
-            </form>
-            <p>Already have an account? <a href="/login">Log in here</a></p>
-        </div>
-    );
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <Card className="w-full max-w-md shadow-md">
+        <CardHeader>
+          <CardTitle className="text-2xl">Create an Account</CardTitle>
+          <CardDescription>Fill in your details to get started</CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          {error && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
+          <form onSubmit={handleRegister} className="space-y-4">
+            <div className="space-y-1">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="••••••••"
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="phoneNumber">Phone Number</Label>
+              <Input
+                id="phoneNumber"
+                type="text"
+                name="phoneNumber"
+                placeholder="+1234567890"
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="role">I am a...</Label>
+              <Select defaultValue="JOB_SEEKER" onValueChange={handleRoleChange}>
+                <SelectTrigger id="role">
+                  <SelectValue placeholder="Select your role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="JOB_SEEKER">I am looking for a job</SelectItem>
+                  <SelectItem value="EMPLOYER">I want to hire people</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button type="submit" className="w-full">
+              Register
+            </Button>
+          </form>
+        </CardContent>
+
+        <CardFooter className="justify-center text-sm text-muted-foreground">
+          Already have an account?&nbsp;
+          <a href="/login" className="text-primary underline underline-offset-4 hover:opacity-80">
+            Log in here
+          </a>
+        </CardFooter>
+      </Card>
+    </div>
+  );
 };
 
 export default Register;
