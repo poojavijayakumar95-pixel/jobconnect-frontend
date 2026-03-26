@@ -36,7 +36,7 @@ const Register = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // shadcn Select doesn't use native onChange, so needs its own handler
+  
   const handleRoleChange = (value) => {
     setFormData({ ...formData, role: value });
   };

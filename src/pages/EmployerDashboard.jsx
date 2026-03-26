@@ -76,14 +76,14 @@ const EmployerDashboard = () => {
         }
     };
 
-    // Helper to get badge style based on status
+    
     const getStatusVariant = (status) => {
         if (status === 'HIRED') return 'default';
         if (status === 'REJECTED') return 'destructive';
         return 'secondary';
     };
 
-    // Helper to get card background based on status
+    
     const getCardClass = (status) => {
         if (status === 'HIRED') return 'border-green-300 bg-green-50';
         if (status === 'REJECTED') return 'border-red-300 bg-red-50';
